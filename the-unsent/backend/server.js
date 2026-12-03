@@ -1,5 +1,6 @@
 
 require('dotenv').config();
+const path = require('path');
 
 const express = require('express');
 const cors = require('cors');
@@ -31,6 +32,19 @@ app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/collaborations', require('./routes/collaborationRoutes'));
 app.use('/api/projects', require('./routes/projectRoutes'));
 app.use('/api/notifications', require('./routes/notificationRoutes'));
+// Serve React frontend
+app.use(express.static(
+  path.join(__dirname, '../frontend/dist')
+));
+
+// Handle frontend routes
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api/')) return next();
+
+  res.sendFile(
+    path.join(__dirname, '../frontend/dist/index.html')
+  );
+});
 
 app.get('/api/stats', async (req, res, next) => {
   try {
